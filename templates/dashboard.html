@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Processing Pipeline Dashboard</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* CSS Variables for design system */
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(17, 24, 39, 0.6);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      --tag-bg: rgba(59, 130, 246, 0.15);
+      --tag-text: #60a5fa;
+      --warning-bg: rgba(245, 158, 11, 0.1);
+      --warning-border: rgba(245, 158, 11, 0.25);
+      --warning-text: #fbbf24;
+      --table-hover: rgba(255, 255, 255, 0.02);
+      --input-bg: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.08) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+
+    /* Header Banner styling */
+    header {
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      font-weight: 400;
+    }
+
+    /* Warning Banner if displaying Mock Data */
+    .mock-warning-banner {
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.05);
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .mock-warning-icon {
+      color: var(--warning-text);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .mock-warning-text {
+      color: var(--warning-text);
+      font-size: 0.925rem;
+    }
+
+    /* Glassmorphism Controls Card */
+    .controls-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input, select {
+      width: 100%;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.2s ease-in-out;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+
+    .reset-btn {
+      background: #1f2937;
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reset-btn:hover {
+      background: #374151;
+      border-color: var(--text-muted);
+    }
+
+    /* Table Container Styling */
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background-color: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1rem 1.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 1.15rem 1.5rem;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.95rem;
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr {
+      transition: background-color 0.15s ease;
+    }
+
+    tr:hover {
+      background-color: var(--table-hover);
+    }
+
+    .filename-cell {
+      font-weight: 600;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .file-icon {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .tag-badge {
+      display: inline-block;
+      background-color: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      margin-right: 0.4rem;
+      margin-bottom: 0.4rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tag-badge:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .word-count-cell {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    .no-results {
+      padding: 3rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Animation effects */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .controls-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .reset-btn {
+        width: 100%;
+      }
+      th {
+        display: none;
+      }
+      td {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 1.5rem;
+        border-bottom: none;
+      }
+      td:first-child {
+        padding-top: 1.5rem;
+      }
+      td:last-child {
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--card-border);
+      }
+      td::before {
+        content: attr(data-label);
+        float: left;
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        margin-top: 0.15rem;
+      }
+      .word-count-cell, .date-cell, .tags-cell {
+        text-align: right;
+      }
+      .tags-cell span {
+        margin-right: 0;
+        margin-left: 0.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Pipeline Document Dashboard</h1>
+      <div class="subtitle">Real-time BigQuery document processing telemetry</div>
+    </header>
+
+    {% if is_mock %}
+    <div class="mock-warning-banner" id="mockBanner">
+      <span class="mock-warning-icon">⚠</span>
+      <span class="mock-warning-text">
+        <strong>Demo Mode:</strong> Currently displaying local simulated data. To display real-time BigQuery metrics, configure your Google Application Credentials and table resources.
+      </span>
+    </div>
+    {% endif %}
+
+    <!-- Filtering Control Card -->
+    <div class="controls-card">
+      <div class="form-group">
+        <label for="searchFilter">Search Documents</label>
+        <input type="text" id="searchFilter" placeholder="Filter by filename..." onkeyup="filterTable()">
+      </div>
+
+      <div class="form-group">
+        <label for="tagFilter">Filter by Tag</label>
+        <select id="tagFilter" onchange="filterTable()">
+          <option value="">All Tags</option>
+          {% for tag in tags %}
+          <option value="{{ tag }}">{{ tag }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button class="reset-btn" onclick="resetFilters()">Reset Filters</button>
+    </div>
+
+    <!-- Telemetry Table -->
+    <div class="table-container">
+      <table id="documentTable">
+        <thead>
+          <tr>
+            <th>Filename</th>
+            <th>Upload Date</th>
+            <th>Tags</th>
+            <th>Word Count</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          {% for row in rows %}
+          <tr class="document-row" data-filename="{{ row.filename | lower }}" data-tags="{{ row.tags | join(',') | lower }}">
+            <td data-label="Filename">
+              <div class="filename-cell">
+                <svg class="file-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>{{ row.filename }}</span>
+              </div>
+            </td>
+            <td class="date-cell" data-label="Upload Date">{{ row.upload_date }}</td>
+            <td class="tags-cell" data-label="Tags">
+              {% for tag in row.tags %}
+              <span class="tag-badge" onclick="selectTag('{{ tag }}')">{{ tag }}</span>
+              {% endfor %}
+            </td>
+            <td class="word-count-cell" data-label="Word Count">{{ row.word_count }}</td>
+          </tr>
+          {% endfor %}
+          
+          <tr id="noResultsRow" style="display: none;">
+            <td colspan="4" class="no-results">
+              No documents matched your filters.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Performs live dynamic client-side filtering on search string & tag select
+    function filterTable() {
+      const searchVal = document.getElementById("searchFilter").value.toLowerCase().trim();
+      const tagVal = document.getElementById("tagFilter").value.toLowerCase();
+      
+      const rows = document.querySelectorAll(".document-row");
+      let visibleCount = 0;
+
+      rows.forEach(row => {
+        const filename = row.getAttribute("data-filename");
+        const tags = row.getAttribute("data-tags").split(",");
+        
+        const matchesSearch = filename.includes(searchVal);
+        const matchesTag = tagVal === "" || tags.includes(tagVal);
+
+        if (matchesSearch && matchesTag) {
+          row.style.display = "";
+          visibleCount++;
+        } else {
+          row.style.display = "none";
+        }
+      });
+
+      // Show "No Results" row if all data is hidden
+      const noResults = document.getElementById("noResultsRow");
+      if (visibleCount === 0) {
+        noResults.style.display = "";
+      } else {
+        noResults.style.display = "none";
+      }
+    }
+
+    // Set filter select value when clicking on a tag badge in the table
+    function selectTag(tag) {
+      const tagFilter = document.getElementById("tagFilter");
+      tagFilter.value = tag;
+      filterTable();
+    }
+
+    // Clears search input and tag selectors
+    function resetFilters() {
+      document.getElementById("searchFilter").value = "";
+      document.getElementById("tagFilter").value = "";
+      filterTable();
+    }
+  </script>
+</body>
+</html>
